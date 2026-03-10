@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Zyra Apps | EditVideo</title>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #00fbff; --bg: #000; }
+        body { background: var(--bg); color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        
+        /* Camada de Bloqueio (Captcha) */
+        #captcha-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .captcha-box {
+            background: #080808;
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid var(--accent);
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0, 251, 255, 0.2);
+        }
+
+        /* Header Neon */
+        .header { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: #050505; border-bottom: 2px solid var(--accent); box-shadow: 0 0 20px rgba(0,251,255,0.2); }
+        .title { font-family: 'Orbitron'; font-size: 14px; letter-spacing: 3px; color: var(--accent); }
+        .nav-links { display: flex; gap: 8px; }
+        .btn-n { padding: 6px 12px; border-radius: 4px; text-decoration: none; color: #444; font-size: 10px; border: 1px solid #111; font-weight: 900; transition: 0.3s; }
+        .btn-n.active { color: var(--accent); border-color: var(--accent); background: rgba(0, 251, 255, 0.05); }
+
+        .editor-container { display: grid; grid-template-columns: 350px 1fr 350px; flex: 1; overflow: hidden; }
+
+        /* Sidebar Pro */
+        .sidebar { background: #080808; padding: 20px; border-left: 1px solid #151515; border-right: 1px solid #151515; overflow-y: auto; scrollbar-width: thin; }
+        .card { background: #000; padding: 15px; border-radius: 12px; border: 1px solid #1a1a1a; margin-bottom: 15px; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+        h4 { font-size: 10px; color: var(--accent); text-transform: uppercase; margin: 0 0 15px 0; letter-spacing: 2px; border-left: 3px solid var(--accent); padding-left: 10px; }
+        
+        label { display: block; font-size: 9px; color: #555; margin-bottom: 6px; text-transform: uppercase; font-weight: bold; }
+        select, input, button { width: 100%; padding: 10px; background: #050505; border: 1px solid #222; color: #fff; border-radius: 6px; font-size: 11px; margin-bottom: 10px; }
+        
+        /* Visualizer */
+        .viewport { display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, #0c0c0c 0%, #000 100%); }
+        .canvas-container { position: relative; border: 4px solid #111; box-shadow: 0 0 100px #000; border-radius: 15px; overflow: hidden; }
+        canvas { width: 550px; height: 550px; background: #000; }
+
+        .btn-action { background: var(--accent); color: #000; font-weight: 900; border: none; padding: 18px; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: 0.4s; }
+        .btn-action:hover { box-shadow: 0 0 30px var(--accent); transform: scale(1.02); }
+        
+        #dl-link { background: #fff; color: #000; text-align: center; text-decoration: none; padding: 15px; font-weight: 900; border-radius: 8px; display: none; margin-top: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+
+        .timeline-bar { position: absolute; bottom: 0; left: 0; height: 5px; background: var(--accent); width: 0%; box-shadow: 0 0 15px var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div id="captcha-screen">
+        <div class="captcha-box">
+            <h2 style="color:var(--accent); font-family:'Orbitron'; font-size: 18px; margin-bottom: 5px;">VOID ENGINE AUTH</h2>
+            <p style="color:#444; font-size:10px; margin-bottom:25px; letter-spacing: 2px;">PROTOCOL V7 // IDENTITY CHECK</p>
+            
+            <div class="g-recaptcha" 
+                 data-sitekey="6LcPWoYsAAAAAMnpdCRylK6-0pdB9i-VcGlStKQv" 
+                 data-callback="onEngineAuth" 
+                 data-theme="dark">
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="title">ZYRA V7 // VOID ENGINE</div>
+        <div class="nav-links">
+            <a href="/" class="btn-n">SLICER</a>
+            <a href="/genlogo" class="btn-n">DESIGNER</a>
+            <a href="/animation" class="btn-n active">ANIMATOR</a>
+        </div>
+    </div>
+
+    <div class="editor-container">
+        <div class="sidebar">
+            <div class="card">
+                <h4>Media Source</h4>
+                <label>Carregar Arquivo</label>
+                <input type="file" id="imgIn" accept="image/*">
+                <label>Ajuste de Escala (Zoom)</label>
+                <input type="range" id="zoom" min="0.1" max="2.5" step="0.01" value="1.0">
+                <label>Posição Y (Offset)</label>
+                <input type="range" id="posY" min="-200" max="200" value="0">
+            </div>
+
+            <div class="card">
+                <h4>Transform 3D</h4>
+                <label>Intensidade de Rotação</label>
+                <input type="range" id="rotZ" min="0" max="360" value="0">
+                <label>Profundidade (Tilt)</label>
+                <input type="range" id="tilt" min="0" max="45" value="10">
+            </div>
+        </div>
+
+        <div class="viewport">
+            <div class="canvas-container">
+                <canvas id="c" width="1080" height="1080"></canvas>
+                <div class="timeline-bar" id="t-bar"></div>
+            </div>
+            <p id="msg" style="margin-top:20px; font-size:10px; color:#333; letter-spacing:4px;">ENGINE IDLE // READY</p>
+        </div>
+
+        <div class="sidebar">
+            <div class="card">
+                <h4>Engine FX</h4>
+                <label>Ambiente de Fundo</label>
+                <select id="bgFx">
+                    <option value="none">Puro (Black)</option>
+                    <option value="rain">🌧️ Chuva Ácida (Matrix)</option>
+                    <option value="energy">🌌 Energy Field</option>
+                    <option value="dust">☄️ Poeira Espacial</option>
+                </select>
+                <label>Efeito de Lente</label>
+                <select id="lens">
+                    <option value="none">Nenhum</option>
+                    <option value="chroma">Chromatic Aberration</option>
+                    <option value="scan">Scanlines VHS</option>
+                </select>
+            </div>
+
+            <div class="card">
+                <h4>Dynamic Bars</h4>
+                <label>Cor do Espectro</label>
+                <input type="color" id="barColor" value="#00fbff">
+                <label>Altura das Barras</label>
+                <input type="range" id="barHeight" min="0" max="300" value="150">
+            </div>
+
+            <button class="btn-action" id="go">GERAR MASTER MP4</button>
+            <a id="dl-link">DOWNLOAD MP4 FINAL</a>
+        </div>
+    </div>
+
+    <script>
+        // Callback do Captcha
+        function onEngineAuth(token) {
+            if(token) {
+                const screen = document.getElementById('captcha-screen');
+                screen.style.opacity = '0';
+                setTimeout(() => {
+                    screen.style.visibility = 'hidden';
+                }, 1000);
+            }
+        }
+
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        const imgIn = document.getElementById('imgIn');
+        const goBtn = document.getElementById('go');
+        const dlLink = document.getElementById('dl-link');
+        const tBar = document.getElementById('t-bar');
+
+        let userImg = new Image();
+        let recorder;
+        let chunks = [];
+
+        imgIn.onchange = (e) => {
+            const reader = new FileReader();
+            reader.onload = (ev) => userImg.src = ev.target.result;
+            reader.readAsDataURL(e.target.files[0]);
+        };
+
+        function startMediaRecorder() {
+            chunks = [];
+            const stream = canvas.captureStream(30);
+            recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9', bitsPerSecond: 8000000 });
+            recorder.ondataavailable = (e) => chunks.push(e.data);
+            recorder.onstop = () => {
+                const blob = new Blob(chunks, { type: 'video/mp4' });
+                dlLink.href = URL.createObjectURL(blob);
+                dlLink.download = "Zyra_Void_Edit.mp4";
+                dlLink.style.display = "block";
+                goBtn.disabled = false;
+                document.getElementById('msg').innerText = "EXPORT COMPLETE";
+            };
+            recorder.start();
+        }
+
+        function render(time) {
+            const duration = 8000;
+            const p = time / duration;
+            if (p >= 1) { recorder.stop(); return; }
+
+            tBar.style.width = (p * 100) + "%";
+
+            const zoomVal = document.getElementById('zoom').value;
+            const tiltVal = document.getElementById('tilt').value;
+            const bgVal = document.getElementById('bgFx').value;
+            const lensVal = document.getElementById('lens').value;
+            const bCol = document.getElementById('barColor').value;
+            const bH = document.getElementById('barHeight').value;
+            const offset = parseInt(document.getElementById('posY').value);
+
+            ctx.fillStyle = "#000"; ctx.fillRect(0,0,1080,1080);
+            
+            if(bgVal === 'rain') {
+                ctx.strokeStyle = bCol; ctx.globalAlpha = 0.2;
+                for(let i=0; i<30; i++) {
+                    let rx = (i * 40) % 1080;
+                    let ry = (time * 1.5 + i * 100) % 1080;
+                    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry + 20); ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = bCol; ctx.globalAlpha = 0.4;
+            for(let i=0; i<40; i++) {
+                let h = Math.abs(Math.sin(p * 20 + i)) * bH * (p > 0.45 && p < 0.55 ? 2 : 1);
+                ctx.fillRect(i * 27, 1080, 20, -h);
+            }
+
+            if(userImg.complete && userImg.src) {
+                ctx.save();
+                ctx.translate(540, 540 + offset);
+                if(p < 0.1) ctx.filter = `blur(${20 * (1-p*10)}px)`;
+                if(lensVal === 'chroma') {
+                    ctx.globalCompositeOperation = "screen";
+                    ctx.globalAlpha = 0.5;
+                    ctx.drawImage(userImg, -540 - 5, -540, 1080, 1080);
+                }
+                ctx.globalAlpha = 1.0;
+                ctx.globalCompositeOperation = "source-over";
+                let scale = (p < 0.15) ? (p*6.6) : (1 + (p-0.15)*0.1);
+                if(p > 0.49 && p < 0.53) scale *= 1.2;
+                let finalScale = scale * zoomVal;
+                let tiltRad = (tiltVal * Math.PI) / 180;
+                ctx.transform(finalScale, Math.sin(p*2)*0.05, 0, finalScale * Math.cos(tiltRad), 0, 0);
+                ctx.shadowBlur = 50 * Math.sin(p * 10);
+                ctx.shadowColor = bCol;
+                let w = userImg.width, h = userImg.height;
+                let r = Math.max(1080/w, 1080/h);
+                ctx.drawImage(userImg, -(w*r)/2, -(h*r)/2, w*r, h*r);
+                ctx.restore();
+            }
+
+            if(lensVal === 'scan') {
+                ctx.fillStyle = "rgba(0,0,0,0.3)";
+                for(let i=0; i<1080; i+=6) ctx.fillRect(0, i, 1080, 2);
+            }
+
+            if(p > 0.49 && p < 0.51) {
+                ctx.fillStyle = "#fff"; ctx.fillRect(0,0,1080,1080);
+            }
+
+            requestAnimationFrame((t) => render(time + 33));
+        }
+
+        goBtn.onclick = () => {
+            if(!userImg.src) return alert("Suba uma imagem, mestre!");
+            goBtn.disabled = true;
+            dlLink.style.display = "none";
+            document.getElementById('msg').innerText = "RENDERING 1080p MASTER...";
+            startMediaRecorder();
+            render(0);
+        };
+    </script>
+</body>
+</html>

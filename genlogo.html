@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Zyra Apps | IconEdite</title>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Bebas+Neue&family=Syncopate:wght@700&family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #00fbff; --panel: #0d0d0d; --bg: #050505; }
+        body { background: var(--bg); color: #fff; font-family: 'Montserrat', sans-serif; margin: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        
+        /* Camada de Bloqueio (Captcha) */
+        #captcha-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, visibility 1s, filter 1s ease;
+        }
+
+        .captcha-box {
+            background: #0d0d0d;
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid var(--accent);
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 251, 255, 0.15);
+        }
+
+        /* Header */
+        .nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 30px; background: #000; border-bottom: 2px solid var(--accent); box-shadow: 0 0 20px rgba(0, 251, 255, 0.2); }
+        .logo-brand { font-weight: 900; letter-spacing: 4px; color: var(--accent); text-shadow: 0 0 15px var(--accent); font-size: 1.2rem; }
+        .nav-links { display: flex; gap: 12px; }
+        .btn-n { padding: 8px 16px; border-radius: 6px; text-decoration: none; color: #777; font-size: 12px; border: 1px solid #1a1a1a; transition: 0.3s; font-weight: bold; }
+        .btn-n.active { color: var(--accent); border-color: var(--accent); background: rgba(0, 251, 255, 0.05); }
+        .btn-discord { background: #5865F2 !important; color: white !important; border: none !important; }
+
+        .editor { display: grid; grid-template-columns: 400px 1fr; flex: 1; overflow: hidden; }
+
+        /* Sidebar Supreme */
+        .sidebar { background: var(--panel); padding: 25px; border-right: 1px solid #1a1a1a; overflow-y: auto; scrollbar-width: thin; }
+        .group { margin-bottom: 20px; background: #141414; padding: 18px; border-radius: 12px; border: 1px solid #222; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+        h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 15px 0; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+        h3::after { content: ''; flex: 1; height: 1px; background: #333; }
+        
+        label { display: block; font-size: 10px; color: #888; margin-bottom: 6px; text-transform: uppercase; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; background: #080808; border: 1px solid #333; color: #fff; border-radius: 6px; font-size: 13px; margin-bottom: 12px; transition: 0.3s; }
+        input:focus { border-color: var(--accent); outline: none; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        .render-btn { width: 100%; padding: 18px; background: var(--accent); border: none; color: #000; font-weight: 900; cursor: pointer; border-radius: 8px; text-transform: uppercase; letter-spacing: 2px; transition: 0.4s; margin-top: 10px; }
+        .render-btn:hover { box-shadow: 0 0 30px var(--accent); transform: translateY(-2px); }
+
+        /* Viewport */
+        .view { background: #070707; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .canvas-bg { padding: 30px; background: radial-gradient(circle, #1a1a1a 1px, transparent 1px); background-size: 40px 40px; }
+        #logoPreview { max-width: 500px; filter: drop-shadow(0 30px 60px rgba(0,0,0,0.9)); border-radius: 20px; border: 1px solid #222; }
+        
+        .dl-link { margin-top: 25px; color: var(--accent); font-weight: bold; text-decoration: none; padding: 12px 40px; border: 2px solid var(--accent); border-radius: 50px; transition: 0.3s; text-transform: uppercase; font-size: 14px; }
+        .dl-link:hover { background: var(--accent); color: #000; box-shadow: 0 0 20px var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div id="captcha-screen">
+        <div class="captcha-box">
+            <h2 style="color:var(--accent); font-family:'Orbitron'; font-size: 20px; margin-bottom: 5px;">DESIGNER ACCESS</h2>
+            <p style="color:#555; font-size:10px; margin-bottom:25px; letter-spacing: 1px;">VERIFICAÇÃO DE PROTOCOLO ZYRA</p>
+            
+            <div class="g-recaptcha" 
+                 data-sitekey="6LcPWoYsAAAAAMnpdCRylK6-0pdB9i-VcGlStKQv" 
+                 data-callback="onVerifySuccess" 
+                 data-theme="dark">
+            </div>
+        </div>
+    </div>
+
+    <div class="nav">
+        <div class="logo-brand">ZYRA SUPREME DESIGNER</div>
+        <div class="nav-links">
+            <a href="/" class="btn-n">SLICER</a>
+            <a href="/genlogo" class="btn-n active">DESIGNER</a>
+            <a href="/animation" class="btn-n">ANIMATOR</a>
+            <a href="https://discord.gg/zyra-applications" target="_blank" class="btn-n btn-discord">DISCORD</a>
+        </div>
+    </div>
+
+    <div class="editor">
+        <div class="sidebar">
+            <div class="group">
+                <h3>Tipografia & Escala</h3>
+                <input type="text" id="lText" value="Z" maxlength="2" placeholder="Letras">
+                <label>Tamanho da Letra (ZOOM)</label>
+                <input type="range" id="lScale" min="100" max="800" value="450">
+                <label>Fonte Pro</label>
+                <select id="lFont">
+                    <option value="Orbitron">Orbitron (Cyber)</option>
+                    <option value="Syncopate">Syncopate (Wide)</option>
+                    <option value="Bebas Neue">Bebas (Esports)</option>
+                    <option value="Montserrat">Montserrat (Clean)</option>
+                </select>
+                <div class="grid-2">
+                    <div><label>Cor Topo</label><input type="color" id="lColor1" value="#ffffff"></div>
+                    <div><label>Cor Base</label><input type="color" id="lColor2" value="#00fbff"></div>
+                </div>
+            </div>
+
+            <div class="group">
+                <h3>Background Engine</h3>
+                <label>Material do Fundo</label>
+                <select id="bTexture">
+                    <option value="none">Gradiente Puro</option>
+                    <option value="carbon">Carbon Fiber V4</option>
+                    <option value="metal">Brushed Steel</option>
+                </select>
+                <label>Cor Principal</label>
+                <input type="color" id="bColor" value="#00fbff">
+                <label>Borda Neon (px)</label>
+                <input type="range" id="bStroke" min="0" max="30" value="10">
+            </div>
+
+            <div class="group">
+                <h3>Pós-Processamento</h3>
+                <label>Reflexo de Lente (Flare)</label>
+                <input type="range" id="eFlare" min="0" max="100" value="40">
+                <label>Efeito 3D (Bevel)</label>
+                <input type="range" id="eBevel" min="0" max="20" value="10">
+                <label>Brilho Externo</label>
+                <input type="range" id="lGlow" min="0" max="100" value="40">
+            </div>
+
+            <button class="render-btn" id="render">RENDERIZAR SUPREME</button>
+        </div>
+
+        <div class="view">
+            <div class="canvas-bg">
+                <canvas id="c" width="1024" height="1024" style="display:none"></canvas>
+                <img id="logoPreview" src="" alt="Aguardando Render...">
+            </div>
+            <a id="dl" class="dl-link" style="display:none">Download 4K PNG</a>
+        </div>
+    </div>
+
+    <script>
+        // Função do Captcha
+        function onVerifySuccess(token) {
+            if(token) {
+                const screen = document.getElementById('captcha-screen');
+                screen.style.opacity = '0';
+                screen.style.filter = 'blur(10px)';
+                setTimeout(() => {
+                    screen.style.visibility = 'hidden';
+                }, 1000);
+            }
+        }
+
+        const renderBtn = document.getElementById('render');
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+
+        renderBtn.addEventListener('click', () => {
+            const txt = document.getElementById('lText').value || "Z";
+            const font = document.getElementById('lFont').value;
+            const c1 = document.getElementById('lColor1').value;
+            const c2 = document.getElementById('lColor2').value;
+            const bCol = document.getElementById('bColor').value;
+            const bTex = document.getElementById('bTexture').value;
+            const bStr = document.getElementById('bStroke').value;
+            const lGlo = document.getElementById('lGlow').value;
+            const scale = document.getElementById('lScale').value;
+            const flare = document.getElementById('eFlare').value;
+            const bevel = document.getElementById('eBevel').value;
+
+            ctx.clearRect(0,0,1024,1024);
+
+            // 1. FORMA DO FUNDO (SQUIRCLE)
+            ctx.save();
+            const r = 180;
+            ctx.beginPath();
+            ctx.moveTo(r, 60); ctx.lineTo(1024-r, 60); ctx.quadraticCurveTo(964, 60, 964, r);
+            ctx.lineTo(964, 1024-r); ctx.quadraticCurveTo(964, 964, 1024-r, 964);
+            ctx.lineTo(r, 964); ctx.quadraticCurveTo(60, 964, 60, 1024-r);
+            ctx.lineTo(60, r); ctx.quadraticCurveTo(60, 60, r, 60);
+            ctx.clip();
+
+            const bgGrd = ctx.createRadialGradient(512,512,50,512,512,900);
+            bgGrd.addColorStop(0, bCol);
+            bgGrd.addColorStop(1, '#000000');
+            ctx.fillStyle = bgGrd;
+            ctx.fillRect(0,0,1024,1024);
+
+            if(bTex === 'carbon') {
+                ctx.globalAlpha = 0.2;
+                ctx.strokeStyle = "#ffffff";
+                for(let i=0; i<1024; i+=12) {
+                    ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,1024); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(1024,i); ctx.stroke();
+                }
+            } else if(bTex === 'metal') {
+                ctx.globalAlpha = 0.1;
+                for(let i=0; i<1024; i+=3) {
+                    ctx.fillStyle = (i%6==0) ? "#fff" : "#000";
+                    ctx.fillRect(0, i, 1024, 1);
+                }
+            }
+            ctx.globalAlpha = 1.0;
+            ctx.restore();
+
+            if(bStr > 0) {
+                ctx.strokeStyle = bCol;
+                ctx.lineWidth = bStr;
+                ctx.shadowColor = bCol;
+                ctx.shadowBlur = 40;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            ctx.font = `900 ${scale}px ${font}`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            if(bevel > 0) {
+                ctx.fillStyle = "rgba(0,0,0,0.6)";
+                ctx.fillText(txt, 512 + parseInt(bevel), 512 + parseInt(bevel));
+            }
+
+            const textGrd = ctx.createLinearGradient(0, 300, 0, 700);
+            textGrd.addColorStop(0, c1);
+            textGrd.addColorStop(0.5, c2);
+            textGrd.addColorStop(1, "#000");
+            ctx.fillStyle = textGrd;
+
+            if(lGlo > 0) {
+                ctx.shadowColor = c2;
+                ctx.shadowBlur = lGlo;
+            }
+            ctx.fillText(txt, 512, 512);
+
+            if(flare > 0) {
+                ctx.globalAlpha = flare / 150;
+                const flareGrd = ctx.createLinearGradient(0,0,1024,1024);
+                flareGrd.addColorStop(0, "transparent");
+                flareGrd.addColorStop(0.45, "transparent");
+                flareGrd.addColorStop(0.5, "#fff");
+                flareGrd.addColorStop(0.55, "transparent");
+                flareGrd.addColorStop(1, "transparent");
+                ctx.fillStyle = flareGrd;
+                ctx.fillRect(0,0,1024,1024);
+                ctx.globalAlpha = 1.0;
+            }
+
+            const url = canvas.toDataURL("image/png");
+            document.getElementById('logoPreview').src = url;
+            const dl = document.getElementById('dl');
+            dl.href = url; dl.download = "Zyra_Supreme_Logo.png"; dl.style.display = "inline-block";
+        });
+
+        document.getElementById('bColor').addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--accent', e.target.value);
+        });
+
+        window.onload = () => {
+            renderBtn.click();
+        };
+    </script>
+</body>
+</html>
